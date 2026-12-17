@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VendasPro">
+<title>Vendas Pro</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="stylesheet" href="./css/style.css?v=1">
+</head>
+<body>
+
+<!-- ============ LOGIN / CADASTRO ============ -->
+<section id="tela-login" class="tela-login">
+  <div class="login-card">
+    <div class="login-marca">
+      <span class="logo-marca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      </span>
+      <h1 class="login-logo">Vendas Pro</h1>
+    </div>
+    <p class="login-sub">Painel do robô de vendas: posts, cliques e comissões</p>
+
+    <label for="login-email">E-mail</label>
+    <input id="login-email" type="email" autocomplete="email" placeholder="seu@email.com">
+
+    <label for="login-senha">Senha</label>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+
+    <div id="login-nome-wrap" class="oculto">
+      <label for="login-nome">Seu nome</label>
+      <input id="login-nome" type="text" autocomplete="name" placeholder="Como quer ser chamado">
+    </div>
+
+    <p id="login-status" class="status-msg"></p>
+
+    <button id="btn-entrar" class="btn-principal" type="button">Entrar</button>
+    <button id="btn-cadastrar" class="btn-secundario oculto" type="button">Criar conta</button>
+    <button id="btn-alternar-login" class="btn-link" type="button">Ainda não tenho conta</button>
+    <p class="versao-app">Vendas Pro v1.0</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="oculto">
+  <header class="topo">
+    <div class="topo-marca">
+      <span class="logo-marca pequena" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      </span>
+      <div class="topo-textos">
+        <span class="topo-logo">Vendas Pro</span>
+        <span id="topo-saudacao" class="topo-saudacao">Olá!</span>
+      </div>
+    </div>
+    <span id="topo-usuario" class="topo-usuario"></span>
+  </header>
+
+  <main id="conteudo">
+    <section id="aba-painel" class="aba"></section>
+    <section id="aba-posts" class="aba oculto"></section>
+    <section id="aba-cliques" class="aba oculto"></section>
+    <section id="aba-vendas" class="aba oculto"></section>
+    <section id="aba-configs" class="aba oculto"></section>
+  </main>
+
+  <nav class="menu-inferior">
+    <button type="button" data-aba="painel" class="menu-btn ativo">
+      <span class="menu-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>Painel
+    </button>
+    <button type="button" data-aba="posts" class="menu-btn">
+      <span class="menu-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-6v14L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/></svg></span>Posts
+    </button>
+    <button type="button" data-aba="cliques" class="menu-btn">
+      <span class="menu-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l10 3-4 1.5L13.5 18 9 9z"/><path d="M5 3v3M3 7h3M19 5l2-2"/></svg></span>Cliques
+    </button>
+    <button type="button" data-aba="vendas" class="menu-btn">
+      <span class="menu-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1 1 0 0 0 1 .5h8.9a1 1 0 0 0 1-.8L20.5 7H6"/></svg></span>Vendas
+    </button>
+    <button type="button" data-aba="configs" class="menu-btn">
+      <span class="menu-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>Config
+    </button>
+  </nav>
+</div>
+
+<script type="module" src="./js/app.js?v=1"></script>
+</body>
+</html>

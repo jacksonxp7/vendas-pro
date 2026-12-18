@@ -40,9 +40,32 @@ export function iniciarDados(uid, nome, email) {
     (err) => { console.error(nome, err); pronto(); }
   );
 
+  let clicksUsuario = [], clicksPublicos = [];
+  const mesclarCliques = () => {
+    estado.clicks = [...clicksUsuario, ...clicksPublicos]
+      .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
+    avisar();
+  };
+
   cancelar = [
     escutar("posts", "posts", 300),
-    escutar("clicks", "clicks", 1000),
+    onSnapshot(
+      query(colRef("clicks"), orderBy("criado_em", "desc"), limit(1000)),
+      (snap) => { clicksUsuario = snap.docs.map((d) => ({ id: d.id, ...d.data() })); pronto(); mesclarCliques(); },
+      (err) => { console.error("clicks", err); pronto(); }
+    ),
+    onSnapshot(
+      query(collection(db, "cliques"), orderBy("criado_em", "desc"), limit(1000)),
+      (snap) => {
+        clicksPublicos = snap.docs.map((d) => {
+          const x = d.data();
+          return { id: d.id, produto: x.produto || "Oferta", canal: x.canal || "link",
+                   criado_em: x.criado_em?.toDate ? x.criado_em.toDate().toISOString() : x.criado_em };
+        });
+        mesclarCliques();
+      },
+      (err) => console.error("cliques", err)
+    ),
     escutar("sales", "sales", 500),
     onSnapshot(docRef("settings", "geral"), (snap) => {
       if (snap.exists()) estado.settings = { ...estado.settings, ...snap.data() };

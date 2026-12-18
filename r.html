@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega Promos — abrindo oferta…</title>
+<style>body{font-family:system-ui,sans-serif;background:#2a0a4a;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}h1{font-size:1.4rem}p{opacity:.8}</style>
+</head><body><div><h1>🛍️ Mega Promos</h1><p>Abrindo sua oferta…</p></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var destino=q.get('u')||'';
+  var produto=q.get('p')||'Oferta';
+  var canal=q.get('c')||'link';
+  function ir(){ if(destino) location.replace(destino); }
+  if(!destino){document.querySelector('p').textContent='Link inválido.';return;}
+  var corpo={fields:{
+    produto:{stringValue:produto.slice(0,120)},
+    canal:{stringValue:canal.slice(0,40)},
+    destino:{stringValue:destino.slice(0,500)},
+    criado_em:{timestampValue:new Date().toISOString()}
+  }};
+  var feito=false;
+  setTimeout(function(){if(!feito){feito=true;ir();}},1200);
+  fetch('https://firestore.googleapis.com/v1/projects/vendas-pro-eef02/databases/(default)/documents/cliques?key=AIzaSyCQvJ8SLRmSXzcan59E_vWSosX4CF5UVKo',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)
+  }).then(function(){if(!feito){feito=true;ir();}}).catch(function(){if(!feito){feito=true;ir();}});
+})();
+</script></body></html>

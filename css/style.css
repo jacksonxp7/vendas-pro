@@ -291,3 +291,25 @@ input[type="file"] { padding: 12px; }
   .cards-resumo { grid-template-columns: repeat(4, 1fr); }
   .post-foto { height: 250px; }
 }
+
+/* ---------- Buscar ofertas ---------- */
+.menu-btn { font-size: 11.5px; }
+.menu-btn .menu-icone { width: 42px; }
+.busca-grande { margin-bottom: 4px; }
+.busca-grande input { min-height: 58px; font-size: 17px; font-weight: 600; }
+.check-grupo { display: flex; flex-direction: column; gap: 8px; }
+.check-opcao {
+  margin: 0; padding: 10px 13px; min-height: 54px;
+  border: 1.5px solid var(--borda); border-radius: 14px; background: #fff;
+  cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.check-opcao:has(input:checked) { border-color: var(--roxo-medio); background: var(--lilas); }
+.check-opcao .check-nota { font-size: 12.5px; font-weight: 600; }
+.busca-dica { display: block; margin-top: 7px; font-weight: 700; color: var(--roxo); }
+.btn-buscar { min-height: 60px; font-size: 17.5px; border-radius: 16px; }
+.badge.erro { background: #fee2e2; color: #991b1b; }
+.pedido-item { padding: 13px 2px; border-bottom: 1px solid var(--borda); }
+.pedido-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+.pedido-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pedido-tema { font-size: 16.5px; font-weight: 800; overflow-wrap: anywhere; }
+.pedido-meta { color: var(--muted); font-size: 13.5px; font-weight: 600; margin-top: 4px; }

@@ -7,7 +7,7 @@ import {
 } from "./utils.js";
 import { addDoc, updateDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
-import { montarFormularioBusca } from "./buscar.js?v=6";
+import { montarFormularioBusca } from "./buscar.js?v=7";
 
 let filtro = "todos"; // todos | pronto | postado
 let busca = "";

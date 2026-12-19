@@ -35,7 +35,7 @@ let modo = "tema"; // "tema" | "mais_vendidos"
 let tema = "";
 let plataformasMarcadas = new Set(PLATAFORMAS.map((p) => p.id));
 let destinosMarcados = new Set(DESTINOS.map((d) => d.id));
-let quantidade = 10;
+let quantidadeTexto = "1"; // caixa numérica: padrão 1, texto preservado entre telas
 let enviando = false;
 let mensagem = null; // { tipo: "ok"|"erro", texto }
 let contadorFormulario = 0;
@@ -156,9 +156,10 @@ export function montarFormularioBusca(el, opcoes = {}) {
         </div>
 
         <label for="${uid}-qtd">Quantidade por plataforma</label>
-        <select id="${uid}-qtd" class="campo-qtd">
-          ${[5, 10, 15, 20].map((n) => `<option value="${n}" ${n === quantidade ? "selected" : ""}>${n} ofertas</option>`).join("")}
-        </select>
+        <input id="${uid}-qtd" class="campo-qtd" type="number" min="1" max="50" step="1"
+               inputmode="numeric" pattern="[0-9]*" value="${esc(quantidadeTexto)}"
+               aria-describedby="${uid}-qtd-dica" autocomplete="off">
+        <small id="${uid}-qtd-dica" class="busca-dica">Digite de 1 a 50 ofertas por plataforma.</small>
         <small class="busca-dica campo-total"></small>
 
         <label>Postar onde?</label>
@@ -175,7 +176,7 @@ export function montarFormularioBusca(el, opcoes = {}) {
 
   const card = el.querySelector(".busca-card");
   const inputTema = el.querySelector(".campo-tema");
-  const selectQtd = el.querySelector(".campo-qtd");
+  const inputQtd = el.querySelector(".campo-qtd");
   const status = el.querySelector(".campo-status");
   const botao = el.querySelector(".btn-enviar");
   const total = el.querySelector(".campo-total");
@@ -213,10 +214,21 @@ export function montarFormularioBusca(el, opcoes = {}) {
     });
   }
 
+  function quantidadeValida() {
+    const texto = quantidadeTexto.trim();
+    if (!/^\d+$/.test(texto)) return null;
+    const n = Number(texto);
+    return Number.isInteger(n) && n >= 1 && n <= 50 ? n : null;
+  }
   function atualizarTotal() {
+    const quantidade = quantidadeValida();
+    if (quantidade === null) {
+      total.textContent = "Quantidade inválida: digite um número inteiro de 1 a 50.";
+      return;
+    }
     const n = plataformasMarcadas.size * quantidade;
     total.textContent = plataformasMarcadas.size
-      ? `Total: até ${n} ofertas (${quantidade} × ${plataformasMarcadas.size} plataforma${plataformasMarcadas.size > 1 ? "s" : ""}).`
+      ? `Total: até ${n} oferta${n > 1 ? "s" : ""} (${quantidade} × ${plataformasMarcadas.size} plataforma${plataformasMarcadas.size > 1 ? "s" : ""}).`
       : "Marque pelo menos uma plataforma.";
   }
   atualizarTotal();
@@ -231,10 +243,11 @@ export function montarFormularioBusca(el, opcoes = {}) {
     inputTema.addEventListener("input", () => { tema = inputTema.value; });
     inputTema.addEventListener("keydown", (e) => { if (e.key === "Enter") botao.click(); });
   }
-  selectQtd.addEventListener("change", () => {
-    quantidade = Number(selectQtd.value) || 10;
+  inputQtd.addEventListener("input", () => {
+    quantidadeTexto = inputQtd.value;
     atualizarTotal();
   });
+  inputQtd.addEventListener("keydown", (e) => { if (e.key === "Enter") botao.click(); });
   el.querySelectorAll("[data-plataforma]").forEach((c) => c.addEventListener("change", () => {
     c.checked ? plataformasMarcadas.add(c.dataset.plataforma) : plataformasMarcadas.delete(c.dataset.plataforma);
     atualizarTotal();
@@ -253,6 +266,13 @@ export function montarFormularioBusca(el, opcoes = {}) {
     if (modo === "tema" && !temaLimpo) {
       avisar("erro", "Digite um tema primeiro (ex.: tênis).");
       if (inputTema) inputTema.focus();
+      return;
+    }
+    const quantidade = quantidadeValida();
+    if (quantidade === null) {
+      avisar("erro", "Quantidade inválida: digite um número inteiro de 1 a 50 por plataforma.");
+      inputQtd.focus();
+      inputQtd.select();
       return;
     }
     if (!plataformasMarcadas.size) {

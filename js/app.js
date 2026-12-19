@@ -1,4 +1,4 @@
-// Vendas Pro — navegação entre abas e ligação com os dados.
+// Mega Promos — navegação entre abas e ligação com os dados.
 import { iniciarAuth } from "./auth.js";
 import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
 import { renderPainel } from "./painel.js";

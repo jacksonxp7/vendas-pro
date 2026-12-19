@@ -64,7 +64,7 @@ export function iniciarDados(uid, nome, email) {
       (snap) => {
         postsPublicos = snap.docs.map((d) => {
           const x = d.data();
-          return { id: d.id, ...x, criado_em: x.criado_em?.toDate ? x.criado_em.toDate().toISOString() : x.criado_em };
+          return { id: d.id, ...x, publico: true, criado_em: x.criado_em?.toDate ? x.criado_em.toDate().toISOString() : x.criado_em };
         });
         mesclarPosts();
       },
@@ -80,7 +80,7 @@ export function iniciarDados(uid, nome, email) {
       (snap) => {
         clicksPublicos = snap.docs.map((d) => {
           const x = d.data();
-          return { id: d.id, produto: x.produto || "Oferta", canal: x.canal || "link",
+          return { id: d.id, produto: x.produto || "Oferta", canal: x.canal || "link", destino: x.destino || "",
                    criado_em: x.criado_em?.toDate ? x.criado_em.toDate().toISOString() : x.criado_em };
         });
         mesclarCliques();

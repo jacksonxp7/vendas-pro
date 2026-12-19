@@ -68,17 +68,23 @@ export function renderVendas(el) {
     <h2 class="aba-titulo">Vendas</h2>
     <p class="aba-sub">Vendas concluídas pelos seus links de afiliado.</p>
 
-    <div class="cards-resumo">
-      <div class="card-num"><span class="card-valor">${doMes.length}</span><span class="card-rotulo">vendas no mês</span><small>${moeda(totalMes)} vendidos</small></div>
-      <div class="card-num destaque"><span class="card-valor">${moeda(comissaoMes)}</span><span class="card-rotulo">comissão no mês</span><small>${moeda(comissaoTotal)} no total</small></div>
+    <div class="hero">
+      <div class="hero-rotulo">💰 Comissão no mês</div>
+      <div class="hero-valor">${moeda(comissaoMes)}</div>
+      <div class="hero-sub">${doMes.length} venda${doMes.length === 1 ? "" : "s"} • ${moeda(totalMes)} vendidos no mês</div>
+      <div class="hero-linha">
+        <div class="hero-mini"><span class="valor">${moeda(comissaoTotal)}</span><span class="rotulo">comissão total</span></div>
+        <div class="hero-mini"><span class="valor">${estado.sales.length}</span><span class="rotulo">vendas total</span></div>
+        <div class="hero-mini"><span class="valor">${doMes.length ? moeda(comissaoMes / doMes.length) : moeda(0)}</span><span class="rotulo">média por venda</span></div>
+      </div>
     </div>
 
-    <div class="card"><h3>Histórico</h3>
+    <div class="card"><div class="secao-titulo">🧾 Histórico</div>
       ${itens || vazioHtml("Nenhuma venda registrada", "Registre manualmente ou importe o CSV do painel de afiliado.")}
     </div>
 
     <div class="card">
-      <h3>Registrar venda</h3>
+      <div class="secao-titulo">➕ Registrar venda</div>
       <label>Produto</label>
       <input id="venda-produto" type="text" placeholder="Nome do produto">
       <label>Loja</label>
@@ -94,7 +100,7 @@ export function renderVendas(el) {
     </div>
 
     <div class="card">
-      <h3>Importar CSV</h3>
+      <div class="secao-titulo">📥 Importar CSV</div>
       <p class="aba-sub">Exporte o relatório do painel Shopee Afiliados / Amazon / Mercado Livre e importe aqui. Colunas reconhecidas: produto, valor, comissão, data, quantidade, loja.</p>
       <input id="venda-csv" type="file" accept=".csv,text/csv">
       <p id="import-status" class="status-msg ${msgImport ? "ok" : ""}">${esc(msgImport)}</p>

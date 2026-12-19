@@ -1,4 +1,4 @@
-// Utilidades compartilhadas do Vendas Pro.
+// Utilidades compartilhadas do Mega Promos.
 export const LOJAS = ["Shopee", "Amazon", "Mercado Livre"];
 export const CANAIS = [
   { id: "whatsapp", nome: "WhatsApp" },
@@ -6,9 +6,36 @@ export const CANAIS = [
   { id: "instagram", nome: "Instagram" }
 ];
 
+const CANAIS_EXTRA = { teste: "Teste", link: "Link", grupo: "Grupo WhatsApp", pagina: "Página Facebook" };
+
 export function nomeCanal(id) {
   const c = CANAIS.find((x) => x.id === id);
-  return c ? c.nome : id;
+  if (c) return c.nome;
+  return CANAIS_EXTRA[id] || id || "—";
+}
+
+// Foto do post (robô grava imagem_url; aceita variações) com fallback na logo.
+export function imagemPost(p) {
+  const url = p && (p.imagem_url || p.imagem || p.foto || p.foto_url);
+  return url && /^https?:\/\//.test(url) ? url : "logo.png";
+}
+
+// Melhor link do post: rastreado > link (posts_publicos) > afiliado.
+export function linkPost(p) {
+  return (p && (p.linkRastreavel || p.link || p.linkAfiliado)) || "";
+}
+
+// "agora", "há 5 min", "há 3 h", "ontem 21:04", senão data curta.
+export function tempoRelativo(d, agora = new Date()) {
+  if (!d) return "—";
+  const min = Math.floor((agora - d) / 60000);
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24 && mesmoDia(d, agora)) return `há ${h} h`;
+  const ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+  if (mesmoDia(d, ontem)) return "ontem " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return fmtData(d);
 }
 
 export function esc(s) {

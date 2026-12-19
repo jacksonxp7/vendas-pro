@@ -76,7 +76,7 @@ export function renderConfigs(el) {
     <p class="aba-sub">${esc(estado.nome || "")} ${estado.email ? "• " + esc(estado.email) : ""}</p>
 
     <div class="card">
-      <h3>Robô de posts</h3>
+      <div class="secao-titulo">🤖 Robô de posts <span class="tag">pacote diário 08:20</span></div>
       <label>Posts por dia</label>
       <input id="cfg-posts-dia" type="number" min="1" max="20" value="${s.postsPorDia || 3}">
       <label>Horário da postagem</label>
@@ -87,7 +87,7 @@ export function renderConfigs(el) {
     </div>
 
     <div class="card">
-      <h3>Meus links de afiliado (base)</h3>
+      <div class="secao-titulo">🔗 Meus links de afiliado (base)</div>
       ${LOJAS.map((l) => `
         <label>${l}</label>
         <input class="cfg-link" data-loja="${l}" type="url" placeholder="Seu link/página de afiliado ${l}"
@@ -97,7 +97,7 @@ export function renderConfigs(el) {
     </div>
 
     <div class="card">
-      <h3>Dados de exemplo</h3>
+      <div class="secao-titulo">🧪 Dados de exemplo</div>
       <p class="aba-sub">Carrega posts, cliques e vendas fictícios pra você ver o painel funcionando. Dá pra apagar depois.</p>
       ${temExemplo
         ? `<button type="button" id="btn-apagar-exemplo" class="btn-secundario">Apagar dados de exemplo</button>`
@@ -106,7 +106,7 @@ export function renderConfigs(el) {
 
     <div class="card">
       <button type="button" id="btn-sair" class="btn-secundario perigo">Sair da conta</button>
-      <p class="versao-app">Vendas Pro v1.0</p>
+      <p class="versao-app">Mega Promos v2.0</p>
     </div>`;
 
   el.querySelector("#btn-salvar-cfg").addEventListener("click", async () => {

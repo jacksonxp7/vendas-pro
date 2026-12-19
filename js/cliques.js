@@ -1,51 +1,87 @@
-// Aba Cliques: totais por canal/produto + registro manual (teste).
+// Aba Cliques: KPIs (hoje/semana/total), por canal, por produto,
+// recentes e registro manual (teste).
 import { estado, colRef } from "./dados.js";
-import { esc, paraData, fmtData, nomeCanal, CANAIS, vazioHtml } from "./utils.js";
+import {
+  esc, paraData, fmtData, nomeCanal, vazioHtml, mesmoDia, tempoRelativo, imagemPost
+} from "./utils.js";
 import { addDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 
 export function renderCliques(el) {
-  const porCanal = CANAIS.map((c) => ({
-    nome: c.nome,
-    qtd: estado.clicks.filter((x) => x.canal === c.id).length
-  }));
-  const maxCanal = Math.max(1, ...porCanal.map((c) => c.qtd));
+  const hoje = new Date();
+  const inicioSemana = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6);
+  const cliquesHoje = estado.clicks.filter((c) => mesmoDia(paraData(c.criado_em), hoje)).length;
+  const cliquesSemana = estado.clicks.filter((c) => {
+    const d = paraData(c.criado_em);
+    return d && d >= inicioSemana;
+  }).length;
+  const postsClicados = new Set(estado.clicks.map((c) => c.produto || "")).size;
+
+  // Por canal: todos os canais que aparecem nos dados (facebook, whatsapp, teste…)
+  const contagemCanal = {};
+  estado.clicks.forEach((c) => { const k = c.canal || "link"; contagemCanal[k] = (contagemCanal[k] || 0) + 1; });
+  const canais = Object.entries(contagemCanal).sort((a, b) => b[1] - a[1]);
+  const maxCanal = Math.max(1, ...canais.map(([, q]) => q));
 
   const porProduto = {};
   estado.clicks.forEach((c) => { const k = c.produto || "—"; porProduto[k] = (porProduto[k] || 0) + 1; });
   const produtos = Object.entries(porProduto).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const maxProduto = Math.max(1, ...produtos.map(([, q]) => q));
 
-  const recentes = estado.clicks.slice(0, 20).map((c) => `
+  const recentes = estado.clicks.slice(0, 30).map((c) => {
+    const post = estado.posts.find((p) => p.produto === c.produto);
+    return `
     <div class="linha-item">
-      <span class="linha-nome">${esc(c.produto || "—")}<br><small>${esc(nomeCanal(c.canal))} • ${fmtData(paraData(c.criado_em))}${c.exemplo ? " • exemplo" : ""}</small></span>
-    </div>`).join("");
+      <img class="miniatura" src="${esc(imagemPost(post))}" alt="" loading="lazy"
+           onerror="this.onerror=null;this.src='logo.png'">
+      <span class="linha-nome"><strong>${esc(c.produto || "—")}</strong><br>
+        <small>${tempoRelativo(paraData(c.criado_em), hoje)} • ${fmtData(paraData(c.criado_em))}${c.exemplo ? " • exemplo" : ""}${c.manual ? " • manual" : ""}</small></span>
+      <span class="badge canal-${esc(c.canal || "")}">${esc(nomeCanal(c.canal))}</span>
+    </div>`;
+  }).join("");
 
   el.innerHTML = `
     <h2 class="aba-titulo">Cliques</h2>
-    <p class="aba-sub">${estado.clicks.length} clique${estado.clicks.length === 1 ? "" : "s"} nos seus links até agora.</p>
+    <p class="aba-sub">Cliques nos links rastreados das suas ofertas, em tempo real.</p>
 
-    <div class="card"><h3>Por canal</h3>
-      ${porCanal.map((c) => `
+    <div class="hero">
+      <div class="hero-rotulo">👆 Cliques hoje</div>
+      <div class="hero-valor">${cliquesHoje}</div>
+      <div class="hero-sub">${cliquesSemana} nos últimos 7 dias • ${estado.clicks.length} no total</div>
+      <div class="hero-linha">
+        <div class="hero-mini"><span class="valor">${estado.clicks.length}</span><span class="rotulo">total</span></div>
+        <div class="hero-mini"><span class="valor">${cliquesSemana}</span><span class="rotulo">7 dias</span></div>
+        <div class="hero-mini"><span class="valor">${postsClicados}</span><span class="rotulo">produtos clicados</span></div>
+      </div>
+    </div>
+
+    <div class="card"><div class="secao-titulo">📡 Por canal</div>
+      ${canais.length ? canais.map(([canal, qtd]) => `
         <div class="barra-linha">
-          <span class="barra-nome">${esc(c.nome)}</span>
-          <span class="barra-trilho"><span class="barra-preenchida" style="width:${Math.round((c.qtd / maxCanal) * 100)}%"></span></span>
-          <strong>${c.qtd}</strong>
-        </div>`).join("")}
+          <span class="barra-nome">${esc(nomeCanal(canal))}</span>
+          <span class="barra-trilho"><span class="barra-preenchida" style="width:${Math.round((qtd / maxCanal) * 100)}%"></span></span>
+          <strong>${qtd}</strong>
+        </div>`).join("")
+        : vazioHtml("Nenhum clique ainda", "Os cliques nos links das ofertas aparecem aqui automaticamente.")}
     </div>
 
-    <div class="card"><h3>Por produto</h3>
+    <div class="card"><div class="secao-titulo">🔥 Por produto</div>
       ${produtos.length ? produtos.map(([nome, qtd]) => `
-        <div class="linha-item"><span class="linha-nome">${esc(nome)}</span><span class="badge">${qtd}</span></div>`).join("")
-        : vazioHtml("Nenhum clique ainda", "Os cliques nos links rastreáveis aparecem aqui automaticamente.")}
+        <div class="barra-linha">
+          <span class="barra-nome" style="width:38%">${esc(nome)}</span>
+          <span class="barra-trilho"><span class="barra-preenchida" style="width:${Math.round((qtd / maxProduto) * 100)}%"></span></span>
+          <strong>${qtd}</strong>
+        </div>`).join("")
+        : vazioHtml("Nenhum clique ainda", "Compartilhe as ofertas e acompanhe aqui o que mais chama atenção.")}
     </div>
 
-    <div class="card"><h3>Recentes</h3>
+    <div class="card"><div class="secao-titulo">🕐 Recentes <span class="tag">últimos ${Math.min(30, estado.clicks.length)}</span></div>
       ${recentes || vazioHtml("Sem cliques recentes", "Nada por aqui ainda.")}
     </div>
 
     <div class="card">
-      <h3>Registrar clique manual (teste)</h3>
-      <p class="aba-sub">Pra testar o painel enquanto o rastreador de links não está no ar.</p>
+      <div class="secao-titulo">🧪 Registrar clique manual (teste)</div>
+      <p class="aba-sub">Pra testar o painel sem precisar clicar no link de verdade.</p>
       <label>Post</label>
       <select id="clique-post">
         ${estado.posts.length

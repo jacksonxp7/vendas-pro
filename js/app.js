@@ -2,8 +2,8 @@
 import { iniciarAuth } from "./auth.js?v=6";
 import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
 import { renderPainel } from "./painel.js?v=6";
-import { renderPosts } from "./posts.js?v=7";
-import { renderBuscar } from "./buscar.js?v=7";
+import { renderPosts } from "./posts.js?v=8";
+import { renderBuscar } from "./buscar.js?v=8";
 import { iniciarPullRefresh } from "./pull-refresh.js?v=6";
 import { renderCliques } from "./cliques.js";
 import { renderVendas } from "./vendas.js";

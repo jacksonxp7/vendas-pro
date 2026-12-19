@@ -81,7 +81,8 @@ function listaHtml() {
       "Busque um tema acima e o robô procura as melhores ofertas pra você.");
   }
   return pedidos.map((p) => {
-    const st = STATUS[p.status] || STATUS.pendente;
+    const chave = String(p.status || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const st = STATUS[chave] || STATUS.pendente;
     const plats = Array.isArray(p.plataformas) ? p.plataformas.join(", ") : "";
     const dests = Array.isArray(p.destinos)
       ? p.destinos.map((d) => (DESTINOS.find((x) => x.id === d) || {}).rotulo || d).join(" · ")

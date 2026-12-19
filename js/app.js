@@ -1,9 +1,10 @@
 // Mega Promos — navegação entre abas e ligação com os dados.
 import { iniciarAuth } from "./auth.js";
 import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
-import { renderPainel } from "./painel.js";
+import { renderPainel } from "./painel.js?v=5";
 import { renderPosts } from "./posts.js";
-import { renderBuscar } from "./buscar.js?v=4";
+import { renderBuscar } from "./buscar.js?v=5";
+import { iniciarPullRefresh } from "./pull-refresh.js?v=5";
 import { renderCliques } from "./cliques.js";
 import { renderVendas } from "./vendas.js";
 import { renderConfigs } from "./configs.js";
@@ -37,6 +38,9 @@ function trocarAba(nome) {
 
 document.querySelectorAll(".menu-btn").forEach((b) =>
   b.addEventListener("click", () => trocarAba(b.dataset.aba)));
+
+// Puxar pra baixo no topo recarrega (todas as abas).
+iniciarPullRefresh();
 
 aoMudar(renderizar);
 

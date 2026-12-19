@@ -25,6 +25,7 @@ const STATUS = {
 };
 
 // Estado do formulário (sobrevive às re-renderizações da aba).
+let modo = "tema"; // "tema" | "mais_vendidos"
 let tema = "";
 let plataformasMarcadas = new Set(PLATAFORMAS.map((p) => p.id));
 let destinosMarcados = new Set(DESTINOS.map((d) => d.id));
@@ -73,10 +74,11 @@ function listaHtml() {
       : "";
     const rel = tempoRelativo(paraData(p.criado_em));
     const quando = rel === "—" ? "agora" : rel;
+    const icone = (p.modo === "mais_vendidos" || p.tema === "Mais vendidos agora") ? "🔥" : "🔎";
     return `
       <div class="pedido-item">
         <div class="pedido-topo">
-          <span class="pedido-tema">🔎 ${esc(p.tema || "—")}</span>
+          <span class="pedido-tema">${icone} ${esc(p.tema || "—")}</span>
           <span class="badge ${st.classe}">${st.rotulo}</span>
         </div>
         <p class="pedido-meta">${esc(plats)} • ${Number(p.quantidade) || 0} por plataforma${quando ? ` • ${esc(quando)}` : ""}</p>
@@ -107,11 +109,19 @@ export function renderBuscar(el) {
     <p class="aba-sub">Digite um tema, marque as plataformas e o robô procura as melhores ofertas e posta pra você.</p>
 
     <div class="card">
+      <label>Como o robô deve buscar?</label>
+      <div class="modo-grupo" role="group" aria-label="Modo de busca">
+        <button type="button" class="modo-btn ${modo === "tema" ? "ativo" : ""}" data-modo="tema" aria-pressed="${modo === "tema"}">🔎 Tema específico</button>
+        <button type="button" class="modo-btn ${modo === "mais_vendidos" ? "ativo" : ""}" data-modo="mais_vendidos" aria-pressed="${modo === "mais_vendidos"}">🔥 Mais vendidos agora</button>
+      </div>
+
+      ${modo === "tema" ? `
       <label for="busca-tema">O que você quer vender?</label>
       <div class="busca busca-grande">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
         <input id="busca-tema" type="text" placeholder="Ex.: tênis, air fryer, perfume…" value="${esc(tema)}" autocomplete="off">
-      </div>
+      </div>` : `
+      <p class="mais-vendidos-info">🔥 Sem tema: o robô busca os <strong>itens mais vendidos do momento</strong> nas plataformas marcadas abaixo e posta as melhores ofertas pra você.</p>`}
 
       <label>Buscar em quais plataformas?</label>
       <div class="check-grupo">
@@ -131,7 +141,7 @@ export function renderBuscar(el) {
 
       <p class="status-msg ${mensagem ? mensagem.tipo : ""}" id="busca-status">${mensagem ? esc(mensagem.texto) : ""}</p>
       <button id="btn-buscar-postar" class="btn-principal btn-buscar" type="button" ${enviando ? "disabled" : ""}>
-        ${enviando ? "Enviando pedido…" : "🔎 Buscar e postar"}
+        ${enviando ? "Enviando pedido…" : (modo === "mais_vendidos" ? "🔥 Buscar mais vendidos e postar" : "🔎 Buscar e postar")}
       </button>
     </div>
 
@@ -154,8 +164,16 @@ export function renderBuscar(el) {
   }
   atualizarTotal();
 
-  inputTema.addEventListener("input", () => { tema = inputTema.value; });
-  inputTema.addEventListener("keydown", (e) => { if (e.key === "Enter") botao.click(); });
+  el.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => {
+    if (modo === b.dataset.modo) return;
+    modo = b.dataset.modo;
+    mensagem = null;
+    renderBuscar(el);
+  }));
+  if (inputTema) {
+    inputTema.addEventListener("input", () => { tema = inputTema.value; });
+    inputTema.addEventListener("keydown", (e) => { if (e.key === "Enter") botao.click(); });
+  }
   selectQtd.addEventListener("change", () => {
     quantidade = Number(selectQtd.value) || 10;
     atualizarTotal();
@@ -169,15 +187,15 @@ export function renderBuscar(el) {
   }));
 
   botao.addEventListener("click", async () => {
-    const temaLimpo = tema.trim();
+    const temaLimpo = modo === "mais_vendidos" ? "Mais vendidos agora" : tema.trim();
     function avisar(tipo, texto) {
       mensagem = { tipo, texto };
       status.className = "status-msg " + tipo;
       status.textContent = texto;
     }
-    if (!temaLimpo) {
+    if (modo === "tema" && !temaLimpo) {
       avisar("erro", "Digite um tema primeiro (ex.: tênis).");
-      inputTema.focus();
+      if (inputTema) inputTema.focus();
       return;
     }
     if (!plataformasMarcadas.size) {
@@ -191,26 +209,43 @@ export function renderBuscar(el) {
     enviando = true;
     botao.disabled = true;
     botao.textContent = "Enviando pedido…";
+    const pedido = {
+      tema: temaLimpo,
+      modo,
+      plataformas: [...plataformasMarcadas],
+      quantidade,
+      destinos: [...destinosMarcados],
+      status: "pendente",
+      criado_em: serverTimestamp(),
+      uid: estado.uid || null
+    };
     try {
-      await addDoc(collection(db, "pedidos_busca"), {
-        tema: temaLimpo,
-        plataformas: [...plataformasMarcadas],
-        quantidade,
-        destinos: [...destinosMarcados],
-        status: "pendente",
-        criado_em: serverTimestamp(),
-        uid: estado.uid || null
-      });
-      avisar("ok", `Pedido enviado! 🤖 O robô vai buscar “${temaLimpo}” e postar. Acompanhe em Meus pedidos abaixo.`);
-      tema = "";
-      inputTema.value = "";
+      try {
+        await addDoc(collection(db, "pedidos_busca"), pedido);
+      } catch (err) {
+        // Regra antiga do Firestore ainda não aceita o campo `modo`:
+        // tenta de novo sem ele (o tema já identifica o pedido).
+        if (err && err.code === "permission-denied") {
+          const { modo: _modo, ...semModo } = pedido;
+          await addDoc(collection(db, "pedidos_busca"), semModo);
+        } else {
+          throw err;
+        }
+      }
+      avisar("ok", modo === "mais_vendidos"
+        ? "Pedido enviado! 🔥 O robô vai buscar os mais vendidos do momento e postar. Acompanhe em Meus pedidos abaixo."
+        : `Pedido enviado! 🤖 O robô vai buscar “${temaLimpo}” e postar. Acompanhe em Meus pedidos abaixo.`);
+      if (modo === "tema") {
+        tema = "";
+        if (inputTema) inputTema.value = "";
+      }
     } catch (err) {
       console.error("pedidos_busca addDoc", err);
       avisar("erro", "Não consegui enviar o pedido. Confira sua internet e tente de novo.");
     } finally {
       enviando = false;
       botao.disabled = false;
-      botao.textContent = "🔎 Buscar e postar";
+      botao.textContent = modo === "mais_vendidos" ? "🔥 Buscar mais vendidos e postar" : "🔎 Buscar e postar";
     }
   });
 }

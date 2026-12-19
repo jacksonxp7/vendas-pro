@@ -168,3 +168,7 @@ small { color: var(--muted); }
 }
 .check-linha input { width: 22px; height: 22px; min-height: 0; accent-color: var(--verde); }
 input[type="file"] { padding: 12px; }
+
+/* Logo Mega Promos */
+.logo-img { border-radius: 18px; object-fit: cover; display: block; }
+.logo-img.pequena { border-radius: 11px; }

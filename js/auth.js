@@ -49,8 +49,33 @@ async function garantirDocUsuario(user, nome) {
   return snap.exists() ? (snap.data().nome || nome || "") : (nome || "");
 }
 
+// Splash de carregamento: fica visível (HTML) até o Firebase Auth dizer
+// se há sessão. Assim quem já está logado nunca vê a tela de login piscar.
+let splashResolvida = false;
+function esconderSplash() {
+  if (splashResolvida) return;
+  splashResolvida = true;
+  const splash = $("tela-splash");
+  if (!splash) return;
+  splash.classList.add("splash-saindo");
+  setTimeout(() => splash.classList.add("oculto"), 350);
+}
+
 export function iniciarAuth(aoLogar, aoSair) {
+  // Segurança: se o Auth demorar/falhar, não trava na splash —
+  // mostra o login (o onAuthStateChanged corrige depois, se logar).
+  setTimeout(() => {
+    if (!splashResolvida) {
+      esconderSplash();
+      if ($("app").classList.contains("oculto")) {
+        $("tela-login").classList.remove("oculto");
+      }
+    }
+  }, 6000);
+
   if (!firebaseConfigurado) {
+    esconderSplash();
+    $("tela-login").classList.remove("oculto");
     status("⚠️ Firebase não configurado ainda. Cole a configuração do projeto novo em js/firebase.js (veja o README).");
     $("btn-entrar").disabled = true;
     $("btn-cadastrar").disabled = true;
@@ -87,10 +112,12 @@ export function iniciarAuth(aoLogar, aoSair) {
       try { nome = await garantirDocUsuario(user, nome) || nome; } catch (e) { /* segue sem nome */ }
       $("tela-login").classList.add("oculto");
       $("app").classList.remove("oculto");
+      esconderSplash();
       aoLogar(user, nome);
     } else {
       $("app").classList.add("oculto");
       $("tela-login").classList.remove("oculto");
+      esconderSplash();
       aoSair();
     }
   });

@@ -1,7 +1,6 @@
 // Aba Painel: KPIs, status do robô, gráfico 7 dias, top clicados,
 // últimos posts com miniatura e próximos temas sazonais.
 import { estado } from "./dados.js";
-import { montarFormularioBusca } from "./buscar.js?v=5";
 import {
   esc, moeda, paraData, mesmoDia, mesmoMes, proximosEventos, vazioHtml,
   imagemPost, nomeCanal, tempoRelativo
@@ -86,8 +85,6 @@ export function renderPainel(el) {
     ? "hoje às 08:20" : "amanhã às 08:20";
 
   el.innerHTML = `
-    <div class="painel-busca-wrap"></div>
-
     <h2 class="aba-titulo">${saudacao}${estado.nome ? ", " + esc(estado.nome.split(" ")[0]) : ""}! 👋</h2>
     <p class="aba-sub">Seu robô de ofertas trabalhando por você.</p>
 
@@ -136,8 +133,4 @@ export function renderPainel(el) {
     <div class="card"><div class="secao-titulo">🆕 Últimos posts <span class="tag">${estado.posts.length} total</span></div>${ultimosHtml}</div>
     <div class="card"><div class="secao-titulo">🗓️ Próximos temas sazonais</div>${eventos}</div>`;
 
-  // Busca rápida no topo do Painel: mesmo formulário da aba Buscar,
-  // minimizável com dois toques no cabeçalho.
-  montarFormularioBusca(el.querySelector(".painel-busca-wrap"),
-    { compacto: true, minimizavel: true });
 }

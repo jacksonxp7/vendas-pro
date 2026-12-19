@@ -1,10 +1,10 @@
 // Mega Promos — navegação entre abas e ligação com os dados.
-import { iniciarAuth } from "./auth.js";
+import { iniciarAuth } from "./auth.js?v=6";
 import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
-import { renderPainel } from "./painel.js?v=5";
-import { renderPosts } from "./posts.js";
-import { renderBuscar } from "./buscar.js?v=5";
-import { iniciarPullRefresh } from "./pull-refresh.js?v=5";
+import { renderPainel } from "./painel.js?v=6";
+import { renderPosts } from "./posts.js?v=6";
+import { renderBuscar } from "./buscar.js?v=6";
+import { iniciarPullRefresh } from "./pull-refresh.js?v=6";
 import { renderCliques } from "./cliques.js";
 import { renderVendas } from "./vendas.js";
 import { renderConfigs } from "./configs.js";

@@ -3,7 +3,7 @@
 // escolhidos. O pedido vira um documento em `pedidos_busca`; o robô
 // processa e atualiza o status.
 //
-// O formulário é reutilizável: aparece no topo da aba Painel (card
+// O formulário é reutilizável: aparece no topo da aba Posts (card
 // minimizável com dois toques) e na aba Buscar (com a lista "Meus pedidos").
 import { db } from "./firebase.js";
 import { estado } from "./dados.js";
@@ -29,7 +29,7 @@ const STATUS = {
 };
 const CHAVE_MINIMIZADA = "megaPromosBuscaMinimizada";
 
-// Estado do formulário (compartilhado entre Painel e aba Buscar;
+// Estado do formulário (compartilhado entre Posts e aba Buscar;
 // sobrevive às re-renderizações).
 let modo = "tema"; // "tema" | "mais_vendidos"
 let tema = "";
@@ -115,7 +115,7 @@ function checkHtml(tipo, item, marcado) {
 }
 
 // Monta o card de busca dentro de `el`.
-// opcoes: { compacto: espaçamento menor (Painel),
+// opcoes: { compacto: espaçamento menor (Posts),
 //           minimizavel: cabeçalho com dois toques / botão ▾▸ pra
 //                        minimizar e maximizar (estado salvo) }
 export function montarFormularioBusca(el, opcoes = {}) {

@@ -7,6 +7,7 @@ import {
 } from "./utils.js";
 import { addDoc, updateDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+import { montarFormularioBusca } from "./buscar.js?v=6";
 
 let filtro = "todos"; // todos | pronto | postado
 let busca = "";
@@ -73,6 +74,8 @@ export function renderPosts(el) {
   const qtd = (s) => estado.posts.filter((p) => s === "todos" || p.status === s).length;
 
   el.innerHTML = `
+    <div class="posts-busca-wrap"></div>
+
     <h2 class="aba-titulo">Posts</h2>
     <p class="aba-sub">Ofertas que o robô postou e as prontas pra publicar.</p>
 
@@ -108,6 +111,11 @@ export function renderPosts(el) {
       <p id="post-status" class="status-msg"></p>
       <button type="button" id="btn-novo-post" class="btn-principal">Adicionar post</button>
     </div>`;
+
+  // Busca rápida no topo da aba Posts: mesmo formulário da aba Buscar,
+  // minimizável com dois toques no cabeçalho (estado salvo).
+  montarFormularioBusca(el.querySelector(".posts-busca-wrap"),
+    { compacto: true, minimizavel: true });
 
   const campoBusca = el.querySelector("#post-busca");
   campoBusca.addEventListener("input", () => {

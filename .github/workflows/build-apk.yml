@@ -33,7 +33,7 @@ jobs:
       - name: Preparar arquivos web
         run: |
           mkdir -p www
-          cp index.html r.html logo.png manifest.webmanifest icon-192.png icon-512.png www/
+          cp carregando.html www/index.html && cp r.html logo.png manifest.webmanifest icon-192.png icon-512.png www/
           cp -R css js www/
 
       - name: Definir nome do app como Mega Promos
@@ -45,7 +45,7 @@ jobs:
           cfg['appId'] = 'com.jackson.vendaspro'
           cfg['appName'] = 'Mega Promos'
           cfg['webDir'] = 'www'
-          cfg['server'] = {'url': 'https://jacksonxp7.github.io/vendas-pro/', 'cleartext': False}
+          cfg.pop('server', None)
           with open('capacitor.config.json', 'w') as f:
               json.dump(cfg, f)
           print(cfg)

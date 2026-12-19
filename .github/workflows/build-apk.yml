@@ -6,10 +6,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -31,7 +33,7 @@ jobs:
       - name: Preparar arquivos web
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest icon-192.png icon-512.png www/
+          cp index.html r.html logo.png manifest.webmanifest icon-192.png icon-512.png www/
           cp -R css js www/
 
       - name: Adicionar plataforma Android
@@ -50,3 +52,11 @@ jobs:
           name: vendas-pro-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publicar Release v1.1
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk vendas-pro.apk
+          gh release create v1.1 vendas-pro.apk --title "Vendas Pro v1.1" --notes "Identidade Mega Promos: novo logo, icones e visual." || gh release upload v1.1 vendas-pro.apk --clobber

@@ -41,6 +41,12 @@ export function iniciarDados(uid, nome, email) {
   );
 
   let clicksUsuario = [], clicksPublicos = [];
+  let postsUsuario = [], postsPublicos = [];
+  const mesclarPosts = () => {
+    estado.posts = [...postsUsuario, ...postsPublicos]
+      .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
+    avisar();
+  };
   const mesclarCliques = () => {
     estado.clicks = [...clicksUsuario, ...clicksPublicos]
       .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
@@ -48,7 +54,22 @@ export function iniciarDados(uid, nome, email) {
   };
 
   cancelar = [
-    escutar("posts", "posts", 300),
+    onSnapshot(
+      query(colRef("posts"), orderBy("criado_em", "desc"), limit(300)),
+      (snap) => { postsUsuario = snap.docs.map((d) => ({ id: d.id, ...d.data() })); pronto(); mesclarPosts(); },
+      (err) => { console.error("posts", err); pronto(); }
+    ),
+    onSnapshot(
+      query(collection(db, "posts_publicos"), orderBy("criado_em", "desc"), limit(300)),
+      (snap) => {
+        postsPublicos = snap.docs.map((d) => {
+          const x = d.data();
+          return { id: d.id, ...x, criado_em: x.criado_em?.toDate ? x.criado_em.toDate().toISOString() : x.criado_em };
+        });
+        mesclarPosts();
+      },
+      (err) => console.error("posts_publicos", err)
+    ),
     onSnapshot(
       query(colRef("clicks"), orderBy("criado_em", "desc"), limit(1000)),
       (snap) => { clicksUsuario = snap.docs.map((d) => ({ id: d.id, ...d.data() })); pronto(); mesclarCliques(); },

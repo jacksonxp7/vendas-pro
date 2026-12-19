@@ -3,7 +3,7 @@ import { iniciarAuth } from "./auth.js";
 import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
 import { renderPainel } from "./painel.js";
 import { renderPosts } from "./posts.js";
-import { renderBuscar } from "./buscar.js";
+import { renderBuscar } from "./buscar.js?v=4";
 import { renderCliques } from "./cliques.js";
 import { renderVendas } from "./vendas.js";
 import { renderConfigs } from "./configs.js";

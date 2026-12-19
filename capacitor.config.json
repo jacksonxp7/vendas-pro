@@ -1,1 +1,1 @@
-{"appId":"com.jackson.vendaspro","appName":"Vendas Pro","webDir":"www"}
+{"appId": "com.jackson.vendaspro", "appName": "Vendas Pro", "webDir": "www", "server": {"allowNavigation": ["jacksonxp7.github.io", "*.github.io"]}}

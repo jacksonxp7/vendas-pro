@@ -36,11 +36,45 @@ jobs:
           cp index.html r.html logo.png manifest.webmanifest icon-192.png icon-512.png www/
           cp -R css js www/
 
+      - name: Definir nome do app como Mega Promos
+        run: |
+          python3 - <<'PY'
+          import json
+          with open('capacitor.config.json') as f:
+              cfg = json.load(f)
+          cfg['appId'] = 'com.jackson.vendaspro'
+          cfg['appName'] = 'Mega Promos'
+          cfg['webDir'] = 'www'
+          with open('capacitor.config.json', 'w') as f:
+              json.dump(cfg, f)
+          print(cfg)
+          PY
+
       - name: Adicionar plataforma Android
         run: npx cap add android
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
+
+      - name: Gerar ícones a partir do logo.png
+        run: |
+          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          import os
+          sizes = {'mipmap-mdpi': 48, 'mipmap-hdpi': 72, 'mipmap-xhdpi': 96, 'mipmap-xxhdpi': 144, 'mipmap-xxxhdpi': 192}
+          logo = Image.open('logo.png').convert('RGBA')
+          for folder, size in sizes.items():
+              icon = ImageOps.fit(logo, (size, size))
+              path = os.path.join('android/app/src/main/res', folder)
+              os.makedirs(path, exist_ok=True)
+              for name in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
+                  icon.save(os.path.join(path, name))
+          print('icones gerados a partir de logo.png')
+          PY
+          sed -i 's/>Vendas Pro</>Mega Promos</g' android/app/src/main/res/values/strings.xml || true
+          grep -R "Mega Promos" android/app/src/main/res/values/strings.xml capacitor.config.json || true
+          ls -l android/app/src/main/res/mipmap-xxxhdpi/
 
       - name: Gerar APK de teste
         working-directory: android
@@ -59,4 +93,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk vendas-pro.apk
-          gh release create v1.1 vendas-pro.apk --title "Vendas Pro v1.1" --notes "Identidade Mega Promos: novo logo, icones e visual." || gh release upload v1.1 vendas-pro.apk --clobber
+          gh release create v1.1 vendas-pro.apk --title "Mega Promos v1.1" --notes "Identidade Mega Promos: nome, logo, icones e visual novos." || gh release upload v1.1 vendas-pro.apk --clobber

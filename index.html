@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#4c1d95">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VendasPro">
+<meta name="apple-mobile-web-app-title" content="Mega Promos">
 <title>Mega Promos</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./css/style.css?v=1">
+<link rel="stylesheet" href="./css/style.css?v=2">
 </head>
 <body>
 
@@ -20,10 +20,17 @@
 <section id="tela-login" class="tela-login">
   <div class="login-card">
     <div class="login-marca">
-      <img class="logo-img" src="logo.png" alt="Mega Promos" width="72" height="72">
+      <img class="logo-img" src="logo.png" alt="Mega Promos" width="104" height="104">
       <h1 class="login-logo">Mega Promos</h1>
     </div>
-    <p class="login-sub">Painel do robô de vendas: posts, cliques e comissões</p>
+    <p class="login-sub">Seu robô de ofertas: posts automáticos, cliques e comissões em um só lugar.</p>
+    <div class="login-chips">
+      <span class="chip">🤖 Robô de ofertas</span>
+      <span class="chip">🛍️ Shopee</span>
+      <span class="chip">🛒 Mercado Livre</span>
+      <span class="chip">💬 WhatsApp</span>
+      <span class="chip">📘 Facebook</span>
+    </div>
 
     <label for="login-email">E-mail</label>
     <input id="login-email" type="email" autocomplete="email" placeholder="seu@email.com">
@@ -41,7 +48,7 @@
     <button id="btn-entrar" class="btn-principal" type="button">Entrar</button>
     <button id="btn-cadastrar" class="btn-secundario oculto" type="button">Criar conta</button>
     <button id="btn-alternar-login" class="btn-link" type="button">Ainda não tenho conta</button>
-    <p class="versao-app">Mega Promos v1.1</p>
+    <p class="versao-app">Mega Promos v2.0</p>
   </div>
 </section>
 
@@ -51,7 +58,7 @@
     <div class="topo-marca">
       <img class="logo-img pequena" src="logo.png" alt="Mega Promos" width="40" height="40">
       <div class="topo-textos">
-        <span class="topo-logo">Mega Promos</span>
+        <span class="topo-logo">Mega Promos <span class="ponto-online" title="Robô ativo"></span></span>
         <span id="topo-saudacao" class="topo-saudacao">Olá!</span>
       </div>
     </div>
@@ -85,6 +92,6 @@
   </nav>
 </div>
 
-<script type="module" src="./js/app.js?v=1"></script>
+<script type="module" src="./js/app.js?v=2"></script>
 </body>
 </html>

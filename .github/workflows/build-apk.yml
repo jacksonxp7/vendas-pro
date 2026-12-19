@@ -45,6 +45,7 @@ jobs:
           cfg['appId'] = 'com.jackson.vendaspro'
           cfg['appName'] = 'Mega Promos'
           cfg['webDir'] = 'www'
+          cfg['server'] = {'url': 'https://jacksonxp7.github.io/vendas-pro/', 'cleartext': False}
           with open('capacitor.config.json', 'w') as f:
               json.dump(cfg, f)
           print(cfg)

@@ -340,6 +340,10 @@ input[type="file"] { padding: 12px; }
 .check-opcao:has(input:checked) { border-color: var(--roxo-medio); background: var(--lilas); }
 .check-opcao .check-nota { font-size: 12.5px; font-weight: 600; }
 .busca-dica { display: block; margin-top: 7px; font-weight: 700; color: var(--roxo); }
+.campo-qtd {
+  min-height: 58px; font-size: 20px; font-weight: 800; text-align: center;
+  border-color: var(--roxo-medio); background: var(--grad-suave); color: var(--roxo-escuro);
+}
 .btn-buscar { min-height: 60px; font-size: 17.5px; border-radius: 16px; }
 .badge.erro { background: #fee2e2; color: #991b1b; }
 .pedido-item { padding: 13px 2px; border-bottom: 1px solid var(--borda); }

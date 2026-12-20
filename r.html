@@ -12,16 +12,29 @@
   var canal=q.get('c')||'link';
   function ir(){ if(destino) location.replace(destino); }
   if(!destino){document.querySelector('p').textContent='Link inválido.';return;}
-  var corpo={fields:{
+  var base={fields:{
     produto:{stringValue:produto.slice(0,120)},
     canal:{stringValue:canal.slice(0,40)},
     destino:{stringValue:destino.slice(0,500)},
     criado_em:{timestampValue:new Date().toISOString()}
   }};
+  // ua + referrer: o app usa pra separar clique real de robô/teste.
+  var completo={fields:Object.assign({},base.fields,{
+    ua:{stringValue:(navigator.userAgent||'').slice(0,300)},
+    referrer:{stringValue:(document.referrer||'').slice(0,300)}
+  })};
+  var url='https://firestore.googleapis.com/v1/projects/vendas-pro-eef02/databases/(default)/documents/cliques?key=AIzaSyCQvJ8SLRmSXzcan59E_vWSosX4CF5UVKo';
+  function gravar(corpo){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  }
   var feito=false;
-  setTimeout(function(){if(!feito){feito=true;ir();}},1200);
-  fetch('https://firestore.googleapis.com/v1/projects/vendas-pro-eef02/databases/(default)/documents/cliques?key=AIzaSyCQvJ8SLRmSXzcan59E_vWSosX4CF5UVKo',{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)
-  }).then(function(){if(!feito){feito=true;ir();}}).catch(function(){if(!feito){feito=true;ir();}});
+  setTimeout(function(){if(!feito){feito=true;ir();}},1500);
+  // Tenta com ua/referrer; se a regra do Firestore ainda não aceitar os
+  // campos novos (403), grava do jeito antigo pra não perder o clique.
+  gravar(completo).then(function(r){
+    if(r.ok) return null;
+    return gravar(base);
+  }).catch(function(){ return gravar(base).catch(function(){}); })
+    .then(function(){if(!feito){feito=true;ir();}});
 })();
 </script></body></html>

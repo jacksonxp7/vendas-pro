@@ -1,13 +1,13 @@
 // Aba Posts: ofertas do robô (posts_publicos) + posts manuais do usuário,
 // com foto do produto, busca, filtro por status e ações de copiar/abrir.
-import { estado, colRef, docRef } from "./dados.js?v=9";
+import { estado, colRef, docRef } from "./dados.js?v=10";
 import {
   esc, moeda, parseNumero, paraData, fmtData, copiarTexto, nomeCanal,
   LOJAS, CANAIS, vazioHtml, imagemPost, linkPost, tempoRelativo, fmtNumero, skeletonHtml
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 import { addDoc, updateDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
-import { montarFormularioBusca } from "./buscar.js?v=9";
+import { montarFormularioBusca } from "./buscar.js?v=10";
 
 let filtro = "todos"; // todos | pronto | postado
 let busca = "";

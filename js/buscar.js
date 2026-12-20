@@ -6,8 +6,8 @@
 // O formulário é reutilizável: aparece no topo da aba Posts (card
 // minimizável com dois toques) e na aba Buscar (com a lista "Meus pedidos").
 import { db } from "./firebase.js";
-import { estado } from "./dados.js?v=9";
-import { esc, paraData, tempoRelativo, vazioHtml, skeletonHtml } from "./utils.js?v=9";
+import { estado } from "./dados.js?v=10";
+import { esc, paraData, tempoRelativo, vazioHtml, skeletonHtml } from "./utils.js?v=10";
 import {
   collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";

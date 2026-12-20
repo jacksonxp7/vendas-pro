@@ -127,7 +127,7 @@ export function pararDados() {
 // O que é filtrado não some em silêncio: vira `cliquesIgnorados` e a tela
 // mostra a nota discreta "X cliques de teste ignorados".
 // ---------------------------------------------------------------------------
-export const INICIO_RASTREADOR_REAL = new Date("2026-12-19T00:00:00-03:00");
+export const INICIO_RASTREADOR_REAL = new Date("2026-12-19T21:33:00-03:00");
 const JANELA_DUPLICADO_MS = 60000;
 const UA_ROBO = /bot|crawler|spider|headless|curl|wget|python|scrapy|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|facebookexternalhit|facebot|whatsapp\/|telegrambot|preview|axios|node-fetch|go-http|okhttp|java\/|libwww|httpclient|postman|insomnia/i;
 // Só nome EXATO de teste ("teste", "exemplo"...) — produto real com

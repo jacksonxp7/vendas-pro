@@ -1,10 +1,10 @@
 // Aba Painel: KPIs, status do robô, gráfico 7 dias, top clicados,
 // últimos posts com miniatura e próximos temas sazonais.
-import { estado } from "./dados.js?v=9";
+import { estado } from "./dados.js?v=10";
 import {
   esc, moeda, paraData, mesmoDia, mesmoMes, proximosEventos, vazioHtml,
   imagemPost, nomeCanal, tempoRelativo, fmtNumero, seloCliquesReaisHtml, skeletonHtml
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 
 const ICONES = {
   megafone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-6v14L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/></svg>',

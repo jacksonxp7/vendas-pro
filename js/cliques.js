@@ -1,10 +1,10 @@
 // Aba Cliques: SÓ cliques reais (teste/robô/duplicado filtrados em
 // dados.js). KPIs, por canal, por produto e recentes.
-import { estado } from "./dados.js?v=9";
+import { estado } from "./dados.js?v=10";
 import {
   esc, paraData, fmtData, nomeCanal, vazioHtml, mesmoDia, tempoRelativo,
   imagemPost, fmtNumero, seloCliquesReaisHtml, skeletonHtml
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 
 function origemClique(c) {
   if (!c.referrer) return "";

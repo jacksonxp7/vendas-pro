@@ -1,6 +1,6 @@
 // Aba Vendas: registro manual + importação CSV dos painéis de afiliado.
-import { estado, colRef, docRef } from "./dados.js?v=9";
-import { esc, moeda, parseNumero, paraData, fmtDia, mesmoMes, LOJAS, vazioHtml, skeletonHtml } from "./utils.js?v=9";
+import { estado, colRef, docRef } from "./dados.js?v=10";
+import { esc, moeda, parseNumero, paraData, fmtDia, mesmoMes, LOJAS, vazioHtml, skeletonHtml } from "./utils.js?v=10";
 import { addDoc, deleteDoc, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 import { db } from "./firebase.js";

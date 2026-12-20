@@ -1,6 +1,6 @@
 // Aba Vendas: registro manual + importação CSV dos painéis de afiliado.
-import { estado, colRef, docRef } from "./dados.js";
-import { esc, moeda, parseNumero, paraData, fmtDia, mesmoMes, LOJAS, vazioHtml } from "./utils.js";
+import { estado, colRef, docRef } from "./dados.js?v=9";
+import { esc, moeda, parseNumero, paraData, fmtDia, mesmoMes, LOJAS, vazioHtml, skeletonHtml } from "./utils.js?v=9";
 import { addDoc, deleteDoc, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 import { db } from "./firebase.js";
@@ -50,6 +50,11 @@ export function parseCsvVendas(texto) {
 }
 
 export function renderVendas(el) {
+  if (!estado.carregado) {
+    el.innerHTML = `<h2 class="aba-titulo">Vendas</h2>
+      <p class="aba-sub">Carregando suas vendas…</p>${skeletonHtml(3)}`;
+    return;
+  }
   const hoje = new Date();
   const doMes = estado.sales.filter((s) => mesmoMes(paraData(s.data) || paraData(s.criado_em), hoje));
   const totalMes = doMes.reduce((t, s) => t + (Number(s.valor) || 0), 0);
@@ -80,7 +85,7 @@ export function renderVendas(el) {
     </div>
 
     <div class="card"><div class="secao-titulo">🧾 Histórico</div>
-      ${itens || vazioHtml("Nenhuma venda registrada", "Registre manualmente ou importe o CSV do painel de afiliado.")}
+      ${itens || vazioHtml("Nenhuma venda registrada", "Registre manualmente ou importe o CSV do painel de afiliado.", "🧾")}
     </div>
 
     <div class="card">

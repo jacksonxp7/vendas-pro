@@ -1,13 +1,23 @@
-// Aba Cliques: KPIs (hoje/semana/total), por canal, por produto,
-// recentes e registro manual (teste).
-import { estado, colRef } from "./dados.js";
+// Aba Cliques: SÓ cliques reais (teste/robô/duplicado filtrados em
+// dados.js). KPIs, por canal, por produto e recentes.
+import { estado } from "./dados.js?v=9";
 import {
-  esc, paraData, fmtData, nomeCanal, vazioHtml, mesmoDia, tempoRelativo, imagemPost
-} from "./utils.js";
-import { addDoc, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+  esc, paraData, fmtData, nomeCanal, vazioHtml, mesmoDia, tempoRelativo,
+  imagemPost, fmtNumero, seloCliquesReaisHtml, skeletonHtml
+} from "./utils.js?v=9";
+
+function origemClique(c) {
+  if (!c.referrer) return "";
+  try { return " • via " + new URL(c.referrer).hostname.replace(/^www\./, ""); }
+  catch (e) { return ""; }
+}
 
 export function renderCliques(el) {
+  if (!estado.carregado) {
+    el.innerHTML = `<h2 class="aba-titulo">Cliques</h2>
+      <p class="aba-sub">Carregando cliques reais…</p>${skeletonHtml(3)}`;
+    return;
+  }
   const hoje = new Date();
   const inicioSemana = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6);
   const cliquesHoje = estado.clicks.filter((c) => mesmoDia(paraData(c.criado_em), hoje)).length;
@@ -35,23 +45,24 @@ export function renderCliques(el) {
       <img class="miniatura" src="${esc(imagemPost(post))}" alt="" loading="lazy"
            onerror="this.onerror=null;this.src='logo.png'">
       <span class="linha-nome"><strong>${esc(c.produto || "—")}</strong><br>
-        <small>${tempoRelativo(paraData(c.criado_em), hoje)} • ${fmtData(paraData(c.criado_em))}${c.exemplo ? " • exemplo" : ""}${c.manual ? " • manual" : ""}</small></span>
+        <small>${tempoRelativo(paraData(c.criado_em), hoje)} • ${fmtData(paraData(c.criado_em))}${esc(origemClique(c))}</small></span>
       <span class="badge canal-${esc(c.canal || "")}">${esc(nomeCanal(c.canal))}</span>
     </div>`;
   }).join("");
 
   el.innerHTML = `
     <h2 class="aba-titulo">Cliques</h2>
-    <p class="aba-sub">Cliques nos links rastreados das suas ofertas, em tempo real.</p>
+    <p class="aba-sub">Só cliques de pessoas nos links das suas ofertas, em tempo real. Teste, robô e clique duplicado não entram na conta.</p>
+    <div class="linha-selo">${seloCliquesReaisHtml(estado.cliquesIgnorados)}</div>
 
     <div class="hero">
-      <div class="hero-rotulo">👆 Cliques hoje</div>
-      <div class="hero-valor">${cliquesHoje}</div>
-      <div class="hero-sub">${cliquesSemana} nos últimos 7 dias • ${estado.clicks.length} no total</div>
+      <div class="hero-rotulo">👆 Cliques reais hoje</div>
+      <div class="hero-valor">${fmtNumero(cliquesHoje)}</div>
+      <div class="hero-sub">${fmtNumero(cliquesSemana)} nos últimos 7 dias • ${fmtNumero(estado.clicks.length)} no total</div>
       <div class="hero-linha">
-        <div class="hero-mini"><span class="valor">${estado.clicks.length}</span><span class="rotulo">total</span></div>
-        <div class="hero-mini"><span class="valor">${cliquesSemana}</span><span class="rotulo">7 dias</span></div>
-        <div class="hero-mini"><span class="valor">${postsClicados}</span><span class="rotulo">produtos clicados</span></div>
+        <div class="hero-mini"><span class="valor">${fmtNumero(estado.clicks.length)}</span><span class="rotulo">total real</span></div>
+        <div class="hero-mini"><span class="valor">${fmtNumero(cliquesSemana)}</span><span class="rotulo">7 dias</span></div>
+        <div class="hero-mini"><span class="valor">${fmtNumero(postsClicados)}</span><span class="rotulo">produtos clicados</span></div>
       </div>
     </div>
 
@@ -62,7 +73,7 @@ export function renderCliques(el) {
           <span class="barra-trilho"><span class="barra-preenchida" style="width:${Math.round((qtd / maxCanal) * 100)}%"></span></span>
           <strong>${qtd}</strong>
         </div>`).join("")
-        : vazioHtml("Nenhum clique ainda", "Os cliques nos links das ofertas aparecem aqui automaticamente.")}
+        : vazioHtml("Nenhum clique real ainda", "Quando alguém tocar no link de uma oferta, o clique aparece aqui automaticamente.", "👆")}
     </div>
 
     <div class="card"><div class="secao-titulo">🔥 Por produto</div>
@@ -72,32 +83,22 @@ export function renderCliques(el) {
           <span class="barra-trilho"><span class="barra-preenchida" style="width:${Math.round((qtd / maxProduto) * 100)}%"></span></span>
           <strong>${qtd}</strong>
         </div>`).join("")
-        : vazioHtml("Nenhum clique ainda", "Compartilhe as ofertas e acompanhe aqui o que mais chama atenção.")}
+        : vazioHtml("Nenhum clique real ainda", "Compartilhe as ofertas e acompanhe aqui o que mais chama atenção.", "🔥")}
     </div>
 
     <div class="card"><div class="secao-titulo">🕐 Recentes <span class="tag">últimos ${Math.min(30, estado.clicks.length)}</span></div>
-      ${recentes || vazioHtml("Sem cliques recentes", "Nada por aqui ainda.")}
+      ${recentes || vazioHtml("Sem cliques recentes", "Nada por aqui ainda — o próximo clique real aparece nesta lista.", "🕐")}
     </div>
 
-    <div class="card">
-      <div class="secao-titulo">🧪 Registrar clique manual (teste)</div>
-      <p class="aba-sub">Pra testar o painel sem precisar clicar no link de verdade.</p>
-      <label>Post</label>
-      <select id="clique-post">
-        ${estado.posts.length
-          ? estado.posts.map((p) => `<option value="${p.id}">${esc(p.produto)} (${esc(nomeCanal(p.canal))})</option>`).join("")
-          : `<option value="">Nenhum post cadastrado</option>`}
-      </select>
-      <button type="button" id="btn-clique-manual" class="btn-principal" ${estado.posts.length ? "" : "disabled"}>Registrar clique</button>
+    <div class="card card-info">
+      <div class="secao-titulo">🛡️ Como a conta é feita</div>
+      <ul class="lista-info">
+        <li><strong>Conta:</strong> pessoa que tocou no link da oferta e foi pra loja.</li>
+        <li><strong>Não conta:</strong> clique de teste, robô/prévia de rede social e toque duplicado no mesmo minuto.</li>
+        <li><strong>Sem inflar:</strong> ${estado.cliquesIgnorados
+          ? `${fmtNumero(estado.cliquesIgnorados)} clique${estado.cliquesIgnorados > 1 ? "s" : ""} filtrado${estado.cliquesIgnorados > 1 ? "s" : ""} até agora — fora de todos os números desta tela.`
+          : "nenhum clique filtrado até agora."}</li>
+      </ul>
     </div>`;
 
-  const btn = el.querySelector("#btn-clique-manual");
-  if (btn) btn.addEventListener("click", async () => {
-    const post = estado.posts.find((p) => p.id === el.querySelector("#clique-post").value);
-    if (!post) return;
-    await addDoc(colRef("clicks"), {
-      postId: post.id, produto: post.produto, canal: post.canal,
-      manual: true, criado_em: serverTimestamp()
-    });
-  });
 }

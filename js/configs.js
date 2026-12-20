@@ -1,6 +1,6 @@
 // Aba Config: robô, lojas, links base, dados de exemplo e sair.
-import { estado, colRef, docRef } from "./dados.js";
-import { esc, LOJAS } from "./utils.js";
+import { estado, colRef, docRef } from "./dados.js?v=9";
+import { esc, LOJAS } from "./utils.js?v=9";
 import { sair } from "./auth.js";
 import { setDoc, getDocs, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
@@ -69,7 +69,7 @@ async function apagarExemplo() {
 
 export function renderConfigs(el) {
   const s = estado.settings;
-  const temExemplo = [...estado.posts, ...estado.clicks, ...estado.sales].some((x) => x.exemplo);
+  const temExemplo = estado.temCliqueExemplo || [...estado.posts, ...estado.sales].some((x) => x.exemplo);
 
   el.innerHTML = `
     <h2 class="aba-titulo">Configurações</h2>

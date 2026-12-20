@@ -6,8 +6,8 @@
 // O formulário é reutilizável: aparece no topo da aba Posts (card
 // minimizável com dois toques) e na aba Buscar (com a lista "Meus pedidos").
 import { db } from "./firebase.js";
-import { estado } from "./dados.js";
-import { esc, paraData, tempoRelativo, vazioHtml } from "./utils.js";
+import { estado } from "./dados.js?v=9";
+import { esc, paraData, tempoRelativo, vazioHtml, skeletonHtml } from "./utils.js?v=9";
 import {
   collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
@@ -74,11 +74,11 @@ function listaHtml() {
       "Pode ser permissão do banco de dados. Tente de novo em instantes.");
   }
   if (pedidos === null) {
-    return vazioHtml("Carregando pedidos…", "Só um instante.");
+    return skeletonHtml(2);
   }
   if (!pedidos.length) {
     return vazioHtml("Nenhum pedido ainda",
-      "Busque um tema acima e o robô procura as melhores ofertas pra você.");
+      "Busque um tema acima e o robô procura as melhores ofertas pra você.", "🔎");
   }
   return pedidos.map((p) => {
     const chave = String(p.status || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

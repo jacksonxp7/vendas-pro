@@ -1,13 +1,13 @@
 // Aba Posts: ofertas do robô (posts_publicos) + posts manuais do usuário,
 // com foto do produto, busca, filtro por status e ações de copiar/abrir.
-import { estado, colRef, docRef } from "./dados.js";
+import { estado, colRef, docRef } from "./dados.js?v=9";
 import {
   esc, moeda, parseNumero, paraData, fmtData, copiarTexto, nomeCanal,
-  LOJAS, CANAIS, vazioHtml, imagemPost, linkPost, tempoRelativo
-} from "./utils.js";
+  LOJAS, CANAIS, vazioHtml, imagemPost, linkPost, tempoRelativo, fmtNumero, skeletonHtml
+} from "./utils.js?v=9";
 import { addDoc, updateDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
-import { montarFormularioBusca } from "./buscar.js?v=8";
+import { montarFormularioBusca } from "./buscar.js?v=9";
 
 let filtro = "todos"; // todos | pronto | postado
 let busca = "";
@@ -29,6 +29,12 @@ function desconto(p) {
 }
 
 export function renderPosts(el) {
+  // Cliques reais por produto (teste/robô já filtrados em dados.js).
+  const cliquesPorProduto = {};
+  estado.clicks.forEach((c) => {
+    const k = c.produto || "";
+    cliquesPorProduto[k] = (cliquesPorProduto[k] || 0) + 1;
+  });
   const termo = busca.trim().toLowerCase();
   const lista = estado.posts.filter((p) =>
     (filtro === "todos" || p.status === filtro) &&
@@ -57,6 +63,7 @@ export function renderPosts(el) {
           <span class="badge rosa">${esc(p.loja || "Loja")}</span>
           <span class="badge canal-${esc(p.canal || "")}">${esc(nomeCanal(p.canal))}</span>
           ${p.exemplo ? `<span class="badge">exemplo</span>` : ""}
+          ${cliquesPorProduto[p.produto] ? `<span class="badge cliques-reais">👆 ${fmtNumero(cliquesPorProduto[p.produto])} clique${cliquesPorProduto[p.produto] > 1 ? "s" : ""} real${cliquesPorProduto[p.produto] > 1 ? "is" : ""}</span>` : ""}
           <span class="quando" title="${fmtData(paraData(p.criado_em))}">${tempoRelativo(paraData(p.criado_em))}</span>
         </div>
         ${link ? `<p class="post-link">${esc(link)}</p>` : ""}
@@ -89,8 +96,9 @@ export function renderPosts(el) {
         `<button type="button" class="filtro-btn ${filtro === v ? "ativo" : ""}" data-filtro="${v}">${r} (${qtd(v)})</button>`).join("")}
     </div>
 
-    ${itens || vazioHtml("Nenhum post aqui",
-      termo ? "Nada encontrado pra essa busca." : "Adicione um post abaixo ou aguarde o pacote do robô às 08:20.")}
+    ${!estado.carregado ? skeletonHtml(2)
+      : itens || vazioHtml("Nenhum post aqui",
+        termo ? "Nada encontrado pra essa busca." : "Adicione um post abaixo ou aguarde o pacote do robô às 08:20.", "📣")}
 
     <div class="card">
       <div class="secao-titulo">➕ Novo post manual</div>

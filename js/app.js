@@ -1,13 +1,13 @@
 // Mega Promos — navegação entre abas e ligação com os dados.
 import { iniciarAuth } from "./auth.js?v=6";
-import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js";
-import { renderPainel } from "./painel.js?v=6";
-import { renderPosts } from "./posts.js?v=8";
-import { renderBuscar } from "./buscar.js?v=8";
+import { estado, iniciarDados, pararDados, aoMudar } from "./dados.js?v=9";
+import { renderPainel } from "./painel.js?v=9";
+import { renderPosts } from "./posts.js?v=9";
+import { renderBuscar } from "./buscar.js?v=9";
 import { iniciarPullRefresh } from "./pull-refresh.js?v=6";
-import { renderCliques } from "./cliques.js";
-import { renderVendas } from "./vendas.js";
-import { renderConfigs } from "./configs.js";
+import { renderCliques } from "./cliques.js?v=9";
+import { renderVendas } from "./vendas.js?v=9";
+import { renderConfigs } from "./configs.js?v=9";
 
 const ABAS = {
   painel: renderPainel,

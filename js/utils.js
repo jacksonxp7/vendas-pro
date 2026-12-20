@@ -103,8 +103,34 @@ export async function copiarTexto(texto) {
   }
 }
 
-export function vazioHtml(titulo, texto) {
-  return `<div class="vazio"><div class="vazio-titulo">${esc(titulo)}</div><p>${esc(texto)}</p></div>`;
+export function vazioHtml(titulo, texto, icone = "🛍️") {
+  return `<div class="vazio"><div class="vazio-icone" aria-hidden="true">${icone}</div>
+    <div class="vazio-titulo">${esc(titulo)}</div><p>${esc(texto)}</p></div>`;
+}
+
+// Número grande legível com separador de milhar (1.234).
+export function fmtNumero(n) {
+  return (Number(n) || 0).toLocaleString("pt-BR");
+}
+
+// Selo "cliques reais" + nota discreta dos filtrados (nunca infla número).
+export function seloCliquesReaisHtml(ignorados = 0) {
+  return `<span class="selo-real" title="Só contam cliques de pessoas: teste, robô e duplicados ficam de fora">✓ cliques reais</span>` +
+    (ignorados > 0
+      ? `<span class="nota-ignorados">${fmtNumero(ignorados)} clique${ignorados > 1 ? "s" : ""} de teste/robô ignorado${ignorados > 1 ? "s" : ""}</span>`
+      : "");
+}
+
+// Esqueleto de carregamento (shimmer) enquanto os dados não chegam.
+export function skeletonHtml(linhas = 3) {
+  let html = `<div class="skeleton-wrap" role="status" aria-label="Carregando">`;
+  html += `<div class="skeleton skeleton-hero"></div>`;
+  for (let i = 0; i < linhas; i++) {
+    html += `<div class="skeleton-card"><div class="skeleton skeleton-foto"></div>
+      <div class="skeleton-linhas"><div class="skeleton skeleton-linha larga"></div>
+      <div class="skeleton skeleton-linha curta"></div></div></div>`;
+  }
+  return html + `</div>`;
 }
 
 // Calendário sazonal resumido (espelho do calendario_sazonal.json do robô).

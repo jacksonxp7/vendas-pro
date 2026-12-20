@@ -1,10 +1,10 @@
 // Aba Painel: KPIs, status do robô, gráfico 7 dias, top clicados,
 // últimos posts com miniatura e próximos temas sazonais.
-import { estado } from "./dados.js";
+import { estado } from "./dados.js?v=9";
 import {
   esc, moeda, paraData, mesmoDia, mesmoMes, proximosEventos, vazioHtml,
-  imagemPost, nomeCanal, tempoRelativo
-} from "./utils.js";
+  imagemPost, nomeCanal, tempoRelativo, fmtNumero, seloCliquesReaisHtml, skeletonHtml
+} from "./utils.js?v=9";
 
 const ICONES = {
   megafone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-6v14L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/></svg>',
@@ -14,6 +14,11 @@ const ICONES = {
 };
 
 export function renderPainel(el) {
+  if (!estado.carregado) {
+    el.innerHTML = `<h2 class="aba-titulo">Painel</h2>
+      <p class="aba-sub">Carregando seus números…</p>${skeletonHtml(3)}`;
+    return;
+  }
   const hoje = new Date();
   const postsHoje = estado.posts.filter((p) => mesmoDia(paraData(p.criado_em), hoje)).length;
   const cliquesHoje = estado.clicks.filter((c) => mesmoDia(paraData(c.criado_em), hoje)).length;
@@ -58,7 +63,7 @@ export function renderPainel(el) {
           <span class="linha-nome"><strong>${esc(nome)}</strong></span>
           <span class="badge rosa">${qtd} clique${qtd > 1 ? "s" : ""}</span></div>`;
       }).join("")
-    : vazioHtml("Nenhum clique ainda", "Quando os links dos posts forem clicados, os produtos mais clicados aparecem aqui.");
+    : vazioHtml("Nenhum clique real ainda", "Quando pessoas clicarem nos links das ofertas, os produtos mais clicados aparecem aqui. Cliques de teste e robô não contam.", "👆");
 
   // Últimos posts com miniatura
   const ultimos = estado.posts.slice(0, 5);
@@ -93,15 +98,17 @@ export function renderPainel(el) {
       <div class="hero-valor">${moeda(comissaoMes)}</div>
       <div class="hero-sub">${vendasMes.length} venda${vendasMes.length === 1 ? "" : "s"} • ${moeda(valorMes)} vendidos no mês</div>
       <div class="hero-linha">
-        <div class="hero-mini"><span class="valor">${cliquesHoje}</span><span class="rotulo">cliques hoje</span></div>
+        <div class="hero-mini"><span class="valor">${fmtNumero(cliquesHoje)}</span><span class="rotulo">cliques reais hoje</span></div>
         <div class="hero-mini"><span class="valor">${postsHoje}</span><span class="rotulo">posts hoje</span></div>
         <div class="hero-mini"><span class="valor">${String(conversao).replace(".", ",")}%</span><span class="rotulo">conversão</span></div>
       </div>
     </div>
 
+    <div class="linha-selo">${seloCliquesReaisHtml(estado.cliquesIgnorados)}</div>
+
     <div class="cards-resumo">
       <div class="card-num"><span class="icone">${ICONES.megafone}</span><span class="card-valor">${postsHoje}</span><span class="card-rotulo">posts hoje</span><small>${estado.posts.length} no total</small></div>
-      <div class="card-num"><span class="icone">${ICONES.clique}</span><span class="card-valor">${cliquesHoje}</span><span class="card-rotulo">cliques hoje</span><small>${estado.clicks.length} no total</small></div>
+      <div class="card-num"><span class="icone">${ICONES.clique}</span><span class="card-valor">${fmtNumero(cliquesHoje)}</span><span class="card-rotulo">cliques reais hoje</span><small>${fmtNumero(estado.clicks.length)} no total</small></div>
       <div class="card-num"><span class="icone">${ICONES.carrinho}</span><span class="card-valor">${vendasMes.length}</span><span class="card-rotulo">vendas no mês</span><small>${moeda(valorMes)} vendidos</small></div>
       <div class="card-num destaque"><span class="icone">${ICONES.dinheiro}</span><span class="card-valor">${moeda(comissaoMes)}</span><span class="card-rotulo">comissão no mês</span><small>estimativa registrada</small></div>
     </div>
@@ -129,7 +136,7 @@ export function renderPainel(el) {
       <p class="legenda-grafico"><span class="ponto cliques"></span> cliques &nbsp; <span class="ponto vendas"></span> vendas</p>
     </div>
 
-    <div class="card"><div class="secao-titulo">🔥 Produtos mais clicados</div>${topHtml}</div>
+    <div class="card"><div class="secao-titulo">🔥 Produtos mais clicados <span class="tag">cliques reais</span></div>${topHtml}</div>
     <div class="card"><div class="secao-titulo">🆕 Últimos posts <span class="tag">${estado.posts.length} total</span></div>${ultimosHtml}</div>
     <div class="card"><div class="secao-titulo">🗓️ Próximos temas sazonais</div>${eventos}</div>`;
 
